@@ -12,18 +12,6 @@ An AI-assisted recruitment content studio built with **Microsoft AutoGen AgentCh
 - **Structured prompt design:** the workflow uses RCTFR—Role, Context, Task, Format, and Rules.
 - **Interactive experience:** configure role details and preview agent output in a Streamlit interface.
 
-## RCTFR framework
-
-The studio uses RCTFR to make recruitment-generation requests explicit and repeatable:
-
-| Element | How the studio applies it |
-| --- | --- |
-| **Role** | Assigns the model a focused responsibility, such as senior technical talent acquisition partner, employer-brand designer, or employer-branding specialist. |
-| **Context** | Supplies the company, practice area, role title, experience tier, location, and relevant skills. |
-| **Task** | Defines the requested outcome: draft a job description, create a hiring card, or prepare social copy. |
-| **Format** | Specifies the output form, including publication-ready Markdown, a multimodal image and summary, or platform-oriented post text. |
-| **Rules** | Applies workflow constraints, such as using role presets, auditing selected exclusionary terms, following the selected brand template, and avoiding Markdown code fences in generated content. |
-
 ## How it works
 
 1. **Configure a role** — select a practice area and experience tier, choose or enter a role title, set a location, and edit the skills list.
