@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AutoGen HR Assistant — MultiModal + 2-Tools Architecture</title>
+<style>
+  :root {
+    --bg: #0B1220;
+    --card-bg: #152033;
+    --card-border: #283B5A;
+    --active-bg: #1E4470;
+    --active-border: #38BDF8;
+    --active-glow: rgba(56, 189, 248, 0.28);
+    --text-main: #F8FAFC;
+    --text-sub: #94A3B8;
+    --accent: #38BDF8;
+    --arrow: #4B83C3;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    user-select: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+    color: var(--text-sub);
+    margin-bottom: 48px;
+    letter-spacing: 0.02em;
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 42px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 18px;
+    width: 188px;
+    min-height: 148px;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: #4B7BB5;
+    transform: translateY(-2px);
+  }
+
+  .card.active {
+    background-color: var(--active-bg);
+    border-color: var(--active-border);
+    box-shadow: 0 0 24px var(--active-glow);
+    transform: translateY(-3px);
+  }
+
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+    line-height: 1.25;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: #CBD5E1;
+    line-height: 1.45;
+  }
+
+  .card.active .card-desc {
+    color: #F1F5F9;
+  }
+
+  .arrow {
+    color: var(--arrow);
+    font-size: 1.35rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.25s ease;
+  }
+
+  .arrow.lit {
+    color: var(--accent);
+  }
+
+  .caption-box {
+    background-color: #101A2B;
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px 32px;
+    max-width: 680px;
+    width: 100%;
+    margin-bottom: 38px;
+    font-size: 0.98rem;
+    color: #E2E8F0;
+    line-height: 1.5;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.25s ease;
+  }
+
+  .footer-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #60A5FA;
+    margin-bottom: 18px;
+  }
+
+  .footer-flow span.step-tag {
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .footer-flow span.step-tag.active {
+    color: #FFFFFF;
+    background: rgba(56, 189, 248, 0.18);
+  }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: #334155;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .dot.active {
+    background-color: var(--accent);
+    transform: scale(1.2);
+    box-shadow: 0 0 10px var(--active-glow);
+  }
+
+  .hint {
+    margin-top: 24px;
+    font-size: 0.75rem;
+    color: #475569;
+  }
+
+  @media (max-width: 1060px) {
+    .arrow {
+      display: none;
+    }
+    .pipeline {
+      gap: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>AUTO GEN HR ASSISTANT</h1>
+  <div class="subtitle">MultiModal + 2-Tools Real-Time Recruitment Architecture | Week 5 Day 1</div>
+
+  <div class="pipeline" id="pipeline">
+    <div class="card active" data-step="0">
+      <div class="card-title">VISUAL BRIEF</div>
+      <div class="card-desc">MultiModalMessage<br>Role slide &amp; stack image</div>
+    </div>
+
+    <div class="arrow" data-arrow="0">&#10132;</div>
+
+    <div class="card" data-step="1">
+      <div class="card-title">RCTFR PROMPT</div>
+      <div class="card-desc">Role, Context, Task,<br>Format &amp; Bias Rules</div>
+    </div>
+
+    <div class="arrow" data-arrow="1">&#10132;</div>
+
+    <div class="card" data-step="2">
+      <div class="card-title">AUTOGEN AGENT</div>
+      <div class="card-desc">AssistantAgent<br>GPT-4o-mini + Reflect</div>
+    </div>
+
+    <div class="arrow" data-arrow="2">&#10132;</div>
+
+    <div class="card" data-step="3">
+      <div class="card-title">2 PYTHON TOOLS</div>
+      <div class="card-desc">1. Market Salary Data<br>2. Bias Audit &amp; Export</div>
+    </div>
+
+    <div class="arrow" data-arrow="3">&#10132;</div>
+
+    <div class="card" data-step="4">
+      <div class="card-title">COMPLETE JD</div>
+      <div class="card-desc">Approved Markdown<br>Saved &amp; Console Ready</div>
+    </div>
+  </div>
+
+  <div class="caption-box" id="captionBox">
+    The recruiter passes a hiring manager's visual brief image into MultiModalMessage.
+  </div>
+
+  <div class="footer-flow" id="footerFlow">
+    <span class="step-tag active" data-step="0">IMAGE</span>
+    <span>&rarr;</span>
+    <span class="step-tag" data-step="1">RCTFR</span>
+    <span>&rarr;</span>
+    <span class="step-tag" data-step="2">AGENT</span>
+    <span>&rarr;</span>
+    <span class="step-tag" data-step="3">2 TOOLS</span>
+    <span>&rarr;</span>
+    <span class="step-tag" data-step="4">FINAL JD</span>
+  </div>
+
+  <div class="dots" id="dots">
+    <div class="dot active" data-step="0"></div>
+    <div class="dot" data-step="1"></div>
+    <div class="dot" data-step="2"></div>
+    <div class="dot" data-step="3"></div>
+    <div class="dot" data-step="4"></div>
+  </div>
+
+  <div class="hint">Click any card, dot, or press &larr; / &rarr; arrow keys to step through the workflow</div>
+</div>
+
+<script>
+  const captions = [
+    "The recruiter passes a hiring manager's visual brief image into MultiModalMessage.",
+    "The RCTFR prompt structures extraction, inclusive language rules, and full Markdown sections.",
+    "AssistantAgent (GPT-4o-mini) extracts the stack & location, then orchestrates tool calls.",
+    "Tool 1 fetches live salary/benefits; Tool 2 audits for bias and exports the .md file.",
+    "With reflect_on_tool_use=True, the agent prints the approved, publication-ready JD."
+  ];
+
+  let currentStep = 0;
+  const cards = document.querySelectorAll('.card');
+  const arrows = document.querySelectorAll('.arrow');
+  const dots = document.querySelectorAll('.dot');
+  const tags = document.querySelectorAll('.step-tag');
+  const captionBox = document.getElementById('captionBox');
+
+  function setStep(index) {
+    currentStep = (index + captions.length) % captions.length;
+
+    cards.forEach((c, i) => c.classList.toggle('active', i === currentStep));
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentStep));
+    tags.forEach((t, i) => t.classList.toggle('active', i === currentStep));
+    arrows.forEach((a, i) => a.classList.toggle('lit', i < currentStep));
+
+    captionBox.textContent = captions[currentStep];
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => setStep(Number(card.dataset.step)));
+  });
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => setStep(Number(dot.dataset.step)));
+  });
+
+  tags.forEach(tag => {
+    tag.addEventListener('click', () => setStep(Number(tag.dataset.step)));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') setStep(currentStep + 1);
+    if (e.key === 'ArrowLeft') setStep(currentStep - 1);
+  });
+</script>
+
+</body>
+</html>

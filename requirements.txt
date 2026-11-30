@@ -1,0 +1,8 @@
+
+autogen-core
+autogen-agentchat
+autogen-ext[openai]
+streamlit
+openai
+pillow
+python-dotenv
